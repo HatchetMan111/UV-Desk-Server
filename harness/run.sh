@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  🧪 UVDesk-Proxmox – Mock-Harness
+#  🧪 UV-Desk-Server – Mock-Harness
 #  Testet install/uvdesk.sh End-to-End gegen gemockte Proxmox-Umgebung:
 #   - `unshare -rm` mappt den Harness-User auf root (EUID-Prüfung des Scripts)
 #   - pct/pveam/pvesm/pvesh/wget/curl/sleep als Host-Mocks (Fakebin)

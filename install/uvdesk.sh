@@ -2,7 +2,7 @@
 # =============================================================================
 # UVDesk Proxmox LXC Installer (Community-Scripts-Stil)
 #
-# Repo:        https://github.com/HatchetMan111/UVDesk-Proxmox
+# Repo:        https://github.com/HatchetMan111/UV-Desk-Server
 # Upstream:    https://github.com/uvdesk/community-skeleton (OSL-3.0, v1.1.8)
 # App:         UVDesk Community Helpdesk – Ticket-System (Symfony 5.4) mit
 #              Agenten-Dashboard, Kunden-Support-Center, Mailbox-Abruf
@@ -12,7 +12,7 @@
 # Admin:       http://<CT-IP>:8080/en/member/login
 #
 # Einzeiler:
-#   bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UVDesk-Proxmox/main/install/uvdesk.sh)"
+#   bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UV-Desk-Server/main/install/uvdesk.sh)"
 #
 # Modi:
 #   (keine)        Neu-Installation (nächste freie CT-ID)
@@ -61,7 +61,7 @@ ASSUME_YES=0
 RESET_PASS=0
 MODE="install"
 # Roh-URL des Installers (für Reinstall-Hinweise in der Fehlerkette)
-ONE_LINER="https://raw.githubusercontent.com/HatchetMan111/UVDesk-Proxmox/main/install/uvdesk.sh"
+ONE_LINER="https://raw.githubusercontent.com/HatchetMan111/UV-Desk-Server/main/install/uvdesk.sh"
 
 # Admin-Defaults (Konsistenz mit Inner-Script).
 # UVDesk kennt keinen Benutzernamen – Login ist die E-Mail-Adresse.
@@ -884,7 +884,7 @@ summary() {
   echo -e "  📜 Logs      : pct exec ${CTID} -- tail -n 80 /var/log/uvdesk-setup.log"
   echo -e "  ✉️  Mailbox-Cron (nach Einrichtung einer Mailbox im Admin-UI):"
   echo -e "     * * * * * www-data cd /opt/uvdesk && php bin/console uvdesk:refresh-mailbox --no-interaction DEINE@MAILBOX"
-  echo -e "  ♻️  Update    : bash -c \"\$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UVDesk-Proxmox/main/install/uvdesk.sh)\" -- --update"
+  echo -e "  ♻️  Update    : bash -c \"\$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UV-Desk-Server/main/install/uvdesk.sh)\" -- --update"
   echo -e "  🗑️  Deinstall: ... -- --uninstall"
   echo -e "  🔄 Reboot-Test: pct reboot ${CTID}  (danach ist die App via systemd wieder da)"
   echo ""

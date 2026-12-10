@@ -11,7 +11,7 @@ One-Click-Installation von **UVDesk Community Helpdesk** (Open-Source-Ticket-Sys
 Auf dem Proxmox-Host als root ausführen (SSH-Konsole):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UVDesk-Proxmox/main/install/uvdesk.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UV-Desk-Server/main/install/uvdesk.sh)"
 ```
 
 Das Script fragt vorher nach Bestätigung (`--yes` überspringt sie). Die Installation dauert einige Minuten (Composer lädt alle Pakete im Container). Am Ende stehen **URL, Admin-E-Mail und Passwort** in der Ausgabe.
@@ -21,7 +21,7 @@ Das Script fragt vorher nach Bestätigung (`--yes` überspringt sie). Die Instal
 Eigene Werte direkt mitgeben:
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UVDesk-Proxmox/main/install/uvdesk.sh)" -- --admin-email chef@firma.local --admin-pass MeinSicheresPass123
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/UV-Desk-Server/main/install/uvdesk.sh)" -- --admin-email chef@firma.local --admin-pass MeinSicheresPass123
 ```
 
 ## Nach der Installation

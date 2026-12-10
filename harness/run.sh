@@ -97,6 +97,7 @@ ln -sf "$MK/mock-getent"    "$INNERBIN/getent"
 ln -sf "$MK/mock-hostname"  "$INNERBIN/hostname"
 ln -sf "$MK/mock-mariadb"   "$INNERBIN/mariadb"
 ln -sf "$MK/mock-mariadb-admin" "$INNERBIN/mariadb-admin"
+ln -sf "$MK/mock-dpkgquery"    "$INNERBIN/dpkg-query"
 ln -sf "$MK/mock-nginx"     "$INNERBIN/nginx"
 ln -sf "$MK/mock-journalctl" "$INNERBIN/journalctl"
 
@@ -460,6 +461,27 @@ if [[ "${1:-}" == "install" ]]; then
                 : > "$MK/run/php/php8.2-fpm.sock" ;;
         esac
     done
+    # Lever: Basis-Block installiert alles, meldet aber Fehler (Live-Fall CT 106)
+    if [[ -f "$HS/apt_fail_once" && ! -f "$HS/apt_failed_done" ]]; then
+        for a in "$@"; do
+            if [[ "$a" == "php-mailparse" ]]; then touch "$HS/apt_failed_done"; exit 1; fi
+        done
+    fi
+fi
+exit 0
+EOF
+
+cat > "$MK/mock-dpkgquery" <<'EOF'
+#!/usr/bin/env bash
+# dpkg-query-Mock: Status je Paket; Datei $HS/dpkg_missing = Pakete NICHT installiert
+set -u
+HS="${HARNESS_STATE:?}"
+echo "dpkg-query $*" >> "$HS/calls.log"
+pkg="${*: -1}"
+if [[ -f "$HS/dpkg_missing" ]] && /bin/grep -Fxq -- "$pkg" "$HS/dpkg_missing"; then
+    echo "config-files"
+else
+    echo "installed"
 fi
 exit 0
 EOF
@@ -927,6 +949,21 @@ t "install-tmpl-storage"; reset_state; touch "$HS/vztmpl_no_local"
 EC=$(run_installer --yes)
 assert_exit 0 "$EC"
 assert_fcontains "$HS/ct_150.create" "TEMPLATE=backup:vztmpl/debian-12-standard"
+
+# 26) apt lügt: Basis-Exit != 0, aber dpkg sagt „alles installiert" → weiterlaufen
+t "install-apt-luegt"; reset_state; touch "$HS/apt_fail_once"
+EC=$(run_installer --yes)
+assert_exit 0 "$EC"
+assert_out "apt-Exit war irreführend"
+assert_calls 1 "install -f"
+
+# 27) apt-Fehler ist echt: mariadb-server fehlt laut dpkg → Abbruch mit Liste
+t "install-apt-echt-fehler"; reset_state; touch "$HS/apt_fail_once"
+printf 'mariadb-server\n' > "$HS/dpkg_missing"
+EC=$(run_installer --yes)
+assert_exit_ne "$EC"
+assert_out "Folgende Basis-Pakete fehlen"
+assert_out "mariadb-server"
 
 echo ""
 echo "══════════════════════════════════════════════════════"

@@ -94,7 +94,7 @@ Häufige Ursachen:
 ## Entwicklung / Tests
 
 ```bash
-bash harness/run.sh   # Mock-Harness (73 Assertions, ohne echten PVE-Host)
+bash harness/run.sh   # Mock-Harness (79 Assertions, ohne echten PVE-Host)
 ```
 
 Der Harness mockt `pct`/`pveam`/`pvesm` sowie alle In-Container-Dienste und prüft u. a. Install, Update, Passwort-Reset, DNS-Fallback, Arch-Filter und Fehlerpfade.

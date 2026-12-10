@@ -300,13 +300,13 @@ SETUP_CLI_LOG="/var/log/uvdesk-setup-cli.log"
 apt_install() {
   local tag="$1"; shift
   log "apt: installiere ${tag} ..."
-  if ! timeout 900 apt-get install -y -qq --no-install-recommends \
+  if ! timeout 1500 apt-get install -y -qq --no-install-recommends \
       -o DPkg::Lock::Timeout=120 \
       -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 \
       -o Acquire::Retries=2 \
       "$@" >>"$APT_LOG" 2>&1; then
     warn_inner "apt-Install (${tag}) fehlgeschlagen oder Timeout – letzte Logzeilen:"
-    tail -n 6 "$APT_LOG" >&2 || true
+    tail -n 40 "$APT_LOG" >&2 || true
     return 1
   fi
   return 0
@@ -343,13 +343,33 @@ timeout 300 apt-get update -qq \
   -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 \
   -o Acquire::Retries=2 >>"$APT_LOG" 2>&1 || warn_inner "apt-get update mit Problemen (weiter)"
 # ext-imap + ext-mailparse sind Pflicht (Composer-Plattform + UVDesk-Mailbox);
-# php-intl vermeidet Symfony-Deprecation-Warnungen.
-apt_install "basis-pakete" \
-  curl wget ca-certificates gnupg openssl \
-  php-fpm php-cli php-mysql php-xml php-imap php-mailparse \
-  php-mbstring php-intl php-curl php-zip php-gd php-bcmath \
-  mariadb-server mariadb-client nginx \
-  git unzip || { err "Basis-Pakete fehlen – Setup nicht möglich."; exit 1; }
+# php-intl vermeidet Symfony-Deprecations-Warnungen.
+BASIS_PKGS="curl wget ca-certificates gnupg openssl php-fpm php-cli php-mysql \
+php-xml php-imap php-mailparse php-mbstring php-intl php-curl php-zip php-gd \
+php-bcmath mariadb-server mariadb-client nginx git unzip"
+_apt_rc=0
+# shellcheck disable=SC2086 # BASIS_PKGS ist eine bewusste Wortliste
+apt_install "basis-pakete" $BASIS_PKGS || _apt_rc=$?
+if [ "${_apt_rc}" != "0" ]; then
+  # Live-Fall (CT 106): apt meldet Fehler, obwohl (fast) alles installiert ist –
+  # ein hängender Configure-Schritt/Trigger oder Timeout am Ende. Nicht blind
+  # abbrechen: erst kaputte dpkg-Zustände reparieren, dann per dpkg-Status
+  # prüfen, ob die Pakete WIRKLICH fehlen. Fehlt nichts → weiterlaufen.
+  warn_inner "apt-Basisblock meldete Fehler (Exit ${_apt_rc}) – versuche apt-get install -f und prüfe den dpkg-Status ..."
+  timeout 600 apt-get install -f -y -qq >>"$APT_LOG" 2>&1 || true
+  _missing=""
+  for _pkg in $BASIS_PKGS; do
+    _st="$(dpkg-query -W -f='${db:Status-Status}' "$_pkg" 2>/dev/null || true)"
+    [ "$_st" = "installed" ] || _missing="$_missing $_pkg"
+  done
+  if [ -n "$_missing" ]; then
+    err "Folgende Basis-Pakete fehlen trotz apt-Lauf:${_missing}"
+    err "Letzte Zeilen aus apt-Log (${APT_LOG}):"
+    tail -n 40 "$APT_LOG" >&2 || true
+    exit 1
+  fi
+  warn_inner "Alle Basis-Pakete sind laut dpkg installiert – der apt-Exit war irreführend, weiter."
+fi
 
 # Harte Prüfung der Pflicht-Extensions (sonst stirbt composer update mit
 # kryptischer Plattform-Meldung mitten im Build).

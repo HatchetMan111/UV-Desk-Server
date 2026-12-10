@@ -346,7 +346,7 @@ timeout 300 apt-get update -qq \
 # php-intl vermeidet Symfony-Deprecations-Warnungen.
 BASIS_PKGS="curl wget ca-certificates gnupg openssl php-fpm php-cli php-mysql \
 php-xml php-imap php-mailparse php-mbstring php-intl php-curl php-zip php-gd \
-php-bcmath mariadb-server mariadb-client nginx git unzip"
+php-bcmath mariadb-server mariadb-client nginx git unzip cron"
 _apt_rc=0
 # shellcheck disable=SC2086 # BASIS_PKGS ist eine bewusste Wortliste
 apt_install "basis-pakete" $BASIS_PKGS || _apt_rc=$?

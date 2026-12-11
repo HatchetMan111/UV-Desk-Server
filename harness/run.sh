@@ -689,7 +689,7 @@ HS="${HARNESS_STATE:?}"
 if [[ -f "$HS/no_ip" ]]; then exit 0; fi
 IP=$(cat "$HS/ct_ip" 2>/dev/null || echo "10.120.5.88")
 if [[ "${1:-}" == "-I" ]]; then printf '%s 2601:db8::1 \n' "$IP"; exit 0; fi
-echo "uvdesk"; exit 0
+echo "uv-email-desk"; exit 0
 EOF
 
 cat > "$MK/mock-id" <<'EOF'
@@ -749,9 +749,9 @@ run_installer_nonroot() {
 }
 seed_ct() { # laufender CT mit installiertem UVDesk-Stack
     reset_state
-    echo "150 running uvdesk" > "$HS/ct_list"
+    echo "150 running uv-email-desk" > "$HS/ct_list"
     echo "running" > "$HS/ct_150.status"
-    echo "uvdesk" > "$HS/ct_150.hostname"
+    echo "uv-email-desk" > "$HS/ct_150.hostname"
     mkdir -p "$MK/opt/uvdesk/.git" "$MK/opt/uvdesk/public" "$MK/opt/uvdesk/bin" \
         "$MK/opt/uvdesk/var" "$MK/etc/systemd/system" "$MK/var/log" "$MK/run/php"
     printf '[Unit]\nDescription=mock\n' > "$MK/etc/systemd/system/nginx.service"
@@ -845,7 +845,7 @@ assert_out "UVDesk ist installiert und läuft"
 # 10) Update auf gestopptem CT → wird gestartet
 t "update-stopped"; seed_ct
 echo "stopped" > "$HS/ct_150.status"
-sed -i 's|^150 .*|150 stopped uvdesk|' "$HS/ct_list"
+sed -i 's|^150 .*|150 stopped uv-email-desk|' "$HS/ct_list"
 EC=$(run_installer --update)
 assert_exit 0 "$EC"
 assert_calls 1 "pct start 150"
@@ -860,14 +860,14 @@ assert_out "pct start 999 fehlgeschlagen"
 t "status-running"; seed_ct
 EC=$(run_installer --status)
 assert_exit 0 "$EC"
-assert_out "CT 150 (uvdesk): running"
+assert_out "CT 150 (uv-email-desk): running"
 assert_out "nginx=active"
 assert_out "mariadb=active"
 
 # 13) Status gestoppt → kein Abbruch
 t "status-stopped"; seed_ct
 echo "stopped" > "$HS/ct_150.status"
-sed -i 's|^150 .*|150 stopped uvdesk|' "$HS/ct_list"
+sed -i 's|^150 .*|150 stopped uv-email-desk|' "$HS/ct_list"
 EC=$(run_installer --status)
 assert_exit 0 "$EC"
 assert_out "stopped"
@@ -901,7 +901,7 @@ assert_out "Unbekannte Option"
 t "bash-c-form"; seed_ct
 EC=$(run_installer_bash_c --status)
 assert_exit 0 "$EC"
-assert_out "CT 150 (uvdesk): running"
+assert_out "CT 150 (uv-email-desk): running"
 
 # 19) Nicht-root → Abbruch
 t "nonroot"; reset_state

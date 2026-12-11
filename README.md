@@ -144,13 +144,15 @@ pct exec <CTID> -- tar czf /root/uvdesk-app.tgz --exclude=vendor --exclude=var/c
 | `--disk <GB>` | 12 | Rootfs-Größe |
 | `--cores <N>` | 2 | vCPUs |
 | `--port <N>` | 8080 | Web-Port im Container |
-| `--hostname <X>` | uvdesk | CT-Hostname |
+| `--hostname <X>` | uv-email-desk | CT-Hostname (Anzeigename in Proxmox) |
 | `--storage <X>` | auto (`local-lvm` bevorzugt) | Rootfs-Storage |
 | `--admin-name <X>` | Admin | Anzeigename des Super-Admins |
 | `--admin-email <X>` | admin@uvdesk.local | Login-E-Mail des Super-Admins |
 | `--admin-pass <X>` | generiert | Admin-Passwort |
 
 Der Upstream-Tag ist auf **v1.1.8** gepinnt (per `UV_TAG=v1.1.9 …` vor dem Script überschreibbar, falls es einen neueren Tag gibt).
+
+> **Bestehende Container umbenennen:** Der Standard-Hostname heißt jetzt `uv-email-desk`. Ein bereits installierter CT (z. B. aus Lauf 1 mit `uvdesk`) behält seinen Namen — umbenennen mit `pct set <CTID> --hostname uv-email-desk`. `--update` danach ohne `--id` möglich, oder jederzeit mit `--id <CTID>`.
 
 ## Fehlerdiagnose
 

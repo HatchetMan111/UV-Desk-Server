@@ -23,7 +23,7 @@
 #   --ram <MB>     RAM in MB (Standard 3072)
 #   --disk <GB>    Disk in GB (Standard 12)
 #   --cores <N>    vCPU (Standard 2)
-#   --hostname X   CT-Hostname (Standard: uvdesk)
+#   --hostname X   CT-Hostname (Standard: uv-email-desk)
 #   --port <N>     Web-Port im CT (Standard 8080)
 #   --storage X    Rootfs-Storage (Standard: auto – local-lvm bevorzugt)
 #   --admin-name X Anzeigename des Super-Admins (Standard: Admin)
@@ -47,7 +47,7 @@ UV_TAG="${UV_TAG:-v1.1.8}"
 APP_PORT="${UV_PORT:-8080}"
 
 CTID=""
-CT_HOSTNAME="uvdesk"
+CT_HOSTNAME="uv-email-desk"
 CT_RAM=3072
 CT_DISK=12
 CT_CORES=2
